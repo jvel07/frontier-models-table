@@ -111,8 +111,8 @@ const AXES = [
   { group: "Identity", label: "Coding agent (AA)",
     pick: (m) => (m.codingAgent == null ? null
       : `${m.codingAgent} · via ${m.codingAgentVia}`
-        + (m.codingAgentVersion && m.codingAgentVersion !== "2.0" ? ` · v${m.codingAgentVersion} scoring` : "")),
-    hint: "Artificial Analysis Coding Agent Index v2.0 — FrontierCode v1.1, Terminal-Bench 4.0 and SWE-Atlas-QnA-AA averaged, scored 0-100. It measures an agent driving a model, so the harness is part of the figure and is named alongside it; the highest-scoring pairing AA publishes for the model is shown. AA re-based the index at v2.0 and has re-rated only some pairings, so a figure marked with an older version is on a superseded scale." },
+        + (m.codingAgentVersion && m.codingAgentVersion !== "2.1" ? ` · v${m.codingAgentVersion} scoring` : "")),
+    hint: "Artificial Analysis Coding Agent Index v2.1 — FrontierCode-AA 2.0, Terminal-Bench 4.1 and SWE-Atlas-QnA-AA averaged, scored 0-100. It measures an agent driving a model, so the harness is part of the figure and is named alongside it; the highest-scoring pairing AA publishes for the model is shown. AA has re-based the index several times and re-rated only some pairings each time, so a figure marked with an older version is on a superseded scale." },
   { group: "Identity", label: "Agentic (AA)", pick: (m) => (m.agentic == null ? null : String(m.agentic)),
     hint: "Artificial Analysis Agentic Index — GDPval-AA v2 and 𝜏³-Banking averaged, scored 0-100. Long-horizon tool use rather than single answers. Both evaluations also sit inside the Intelligence Index, so this is that score re-cut, not an independent measurement. AA withdrew this composite at the v4.3 re-base and now publishes the underlying evaluations only, so these are its last reported figures rather than current ones." },
 

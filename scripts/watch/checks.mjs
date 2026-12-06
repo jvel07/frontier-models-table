@@ -573,10 +573,15 @@ export async function checkFrontierBoard(maps, { tier = "frontier" } = {}) {
   const chartRegion = body.slice(introAt, nextChartAt > 0 ? nextChartAt : introAt + 20000);
 
   const ranked = new Map();
-  for (const m of chartRegion.matchAll(
-    /\{"id":"[0-9a-f-]+","label":"([^"]+)","color":"[^"]*","logo":"[^"]*","url":"([^"]+)","pattern":"[^"]*","value":([0-9.]+),"displayValue":"[^"]*"\}/g
-  )) {
-    ranked.set(m[2], { label: m[1], intel: +m[3], url: m[2] });
+  // Each entry is read field by field rather than matched as one fixed shape. AA has
+  // now changed the entry's shape twice — the second time only by inserting a
+  // "hoverGroup" field — and an exact-shape regex read zero entries both times.
+  for (const chunk of chartRegion.split('{"id":"').slice(1)) {
+    const w = chunk.slice(0, 1500);
+    const label = w.match(/"label":"([^"]+)"/);
+    const url = w.match(/"url":"(\/models\/[^"]+)"/);
+    const value = w.match(/"value":(-?[0-9.]+)/);
+    if (label && url && value) ranked.set(url[1], { label: label[1], intel: +value[1], url: url[1] });
   }
   if (!ranked.size) {
     return { findings: [], checked: 0, skipped: 1,

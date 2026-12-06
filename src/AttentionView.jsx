@@ -394,6 +394,50 @@ const EXPLAIN = {
       caption="Three cheap layers per exact one, repeated through the stack." />,
   },
 
+  "HCA + MLA-DSA (37:6 layers)": {
+    family: "less",
+    how: [
+      "ERNIE 5.5 Flash splits its attention by price. Most layers, 37 of 43, use Heavily Compressed Attention: they keep one cache entry for every 128 tokens, so they see the whole context only in summary.",
+      "The other six are Multi-head Latent Attention with DeepSeek Sparse Attention. They keep a real cache and an indexer picks which of it to read, so one layer in seven can still retrieve an exact detail from anywhere in the window.",
+    ],
+    cost: "A fact that matters has to survive either the compression in the cheap layers or the indexer's selection in the six exact ones. A detail that is averaged away in the summaries and not chosen by the indexer is not available anywhere in the stack.",
+    fig: <LayerStack layers={ratio(42, 7)} legend="43 layers: 37 HCA \u00b7 6 MLA-DSA"
+      caption="One exact-retrieval layer in seven; the rest read a compressed summary." />,
+  },
+
+  "Gated DeltaNet + QSA (30:10 layers)": {
+    family: "remember",
+    how: [
+      "Qwen4 keeps the shape Qwen3.8-Flash-Next introduced: three Gated DeltaNet layers, each holding a fixed-size state, then one Qwen Sparse Attention layer, repeated ten times over 40 layers.",
+      "The sparse layer chooses micro-blocks rather than single tokens and reads a budget of 512 blocks or 2,048 tokens, which keeps long-context cost bounded at this small size.",
+    ],
+    cost: "Same trade as the larger model: exact recall rests on the quarter of layers that can retrieve, and those judge relevance a block at a time.",
+    fig: <LayerStack layers={ratio(40, 4)} legend="30 Gated DeltaNet \u00b7 10 QSA"
+      caption="Ten repeats of three linear layers to one sparse." />,
+  },
+
+  "IndexPool + SWA (12:30 layers)": {
+    family: "less",
+    how: [
+      "Hy4 flash uses MLA everywhere, so every cache is already compressed into a latent, and then limits what each layer reads. Three layers in four see only the last 512 tokens.",
+      "The fourth uses IndexPool, which groups the history and selects up to 2,048 tokens by group, so long-range information still has a path through the stack.",
+    ],
+    cost: "Long-range retrieval happens only in a quarter of the layers, and only for what the grouped selection picks. Something that falls in a group the indexer passes over is visible to no layer once it is more than 512 tokens back.",
+    fig: <LayerStack layers={ratio(40, 4)} legend="42 layers: 12 IndexPool \u00b7 30 sliding-window"
+      caption="One sparse long-range layer in four; the rest look 512 tokens back." />,
+  },
+
+  "MSA2 sparse attention": {
+    family: "less",
+    how: [
+      "MiniMax-M4 puts one mechanism on all 68 of its attention layers. Keys and values are shared across query heads, multi-query style, so the cache holds one set per layer.",
+      "Each query then reads only fine-grained blocks that a compressed, multi-head indexer selects, and the cache itself is split across two levels of memory, served by a system MiniMax calls MFlashKV.",
+    ],
+    cost: "Every layer depends on the indexer, so there is no full-attention layer to fall back on for exact recall, and sharing keys and values across heads gives the heads less room to attend to different things.",
+    fig: <LayerStack layers={Array.from({ length: 23 }, () => 0)} legend="68 layers, all MSA2"
+      caption="Every layer sparse; no full-attention layer in the stack." />,
+  },
+
   "KDA + gated DSA (69:24 layers)": {
     family: "remember",
     how: [
