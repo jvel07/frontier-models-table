@@ -438,6 +438,17 @@ const EXPLAIN = {
       caption="Every layer sparse; no full-attention layer in the stack." />,
   },
 
+  "SDA + SSA (30:10 layers)": {
+    family: "remember",
+    how: [
+      "Solar Mini 4.5 uses the common three-to-one shape: three linear-attention layers holding a fixed-size state, then one layer that can look back at exact tokens, repeated ten times.",
+      "Upstage changes both halves. Its Solar Delta Attention makes the linear layers' decay gates cheaper to compute, and its Solar Sparse Attention lets the exact layer read only selected past tokens instead of all of them.",
+    ],
+    cost: "No layer reads the whole history in full: exact recall rests on ten sparse layers and on what their selection keeps.",
+    fig: <LayerStack layers={ratio(40, 4)} legend="30 Solar Delta \u00b7 10 Solar Sparse"
+      caption="Ten repeats of three linear layers to one sparse." />,
+  },
+
   "KDA + gated DSA (69:24 layers)": {
     family: "remember",
     how: [
