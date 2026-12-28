@@ -331,8 +331,18 @@ export async function watchReleases(maps, { tier = "frontier", sinceDays = 45 } 
   const blocked = systemic(seen);
   if (blocked) return { findings: [], checked: 0, skipped: seen.length, blocked };
 
-  const findings = collapseSiblings(hits).sort((a, b) => a.subject.localeCompare(b.subject));
-  return { findings: findings.slice(0, tier === "frontier" ? 15 : 30), checked, skipped };
+  // Cap the list by what people are actually downloading, then present it in name
+  // order. This used to sort by name and cut at the cap, which on 28 December 2026
+  // kept 30 Ai2 and inclusionAI repos and silently dropped every org after "i":
+  // Mistral 5, MiniCPM5 and Hy4.1 flash never appeared. Whatever is cut is now said.
+  const cap = tier === "frontier" ? 15 : 30;
+  const all = collapseSiblings(hits).sort((a, b) => b.downloads - a.downloads);
+  const findings = all.slice(0, cap).sort((a, b) => a.subject.localeCompare(b.subject));
+  if (all.length > cap) {
+    findings.push({ subject: `${all.length - cap} more release(s) not listed`, url: "https://huggingface.co/models",
+      detail: `the list is capped at ${cap} and keeps the most-downloaded; the rest were: ${all.slice(cap).map((f) => f.subject).join(", ")}` });
+  }
+  return { findings, checked, skipped };
 }
 
 /**
@@ -364,6 +374,7 @@ function collapseSiblings(hits) {
       ? ` — and ${group.length - 1} sibling repo(s) published the same day at the same size: ${group.slice(1).map((g) => g.id.split("/").pop()).join(", ")}`
       : "";
     out.push({
+      downloads,
       subject: group.length > 1 ? `${commonPrefix(group.map((g) => g.id))}*` : first.id,
       url: `https://huggingface.co/${first.id}`,
       detail: `published ${first.day}, ${size}, ${downloads} downloads — not in the atlas${rest}`,

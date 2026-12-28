@@ -7,7 +7,7 @@
  "citation": {
   "bibtex": "@misc{modelatlas2026,\n  title  = {The Model Atlas: how frontier and small language models are actually built},\n  author = {{The Model Atlas}},\n  year   = {2026},\n  note   = {Snapshot 2026-12-28},\n  url    = {https://jvel07.github.io/frontier-models-table/}\n}"
  },
- "count": 146,
+ "count": 147,
  "models": [
   {
    "name": "Sarvam 105B",
@@ -4459,6 +4459,95 @@
    }
   },
   {
+   "name": "Hy4",
+   "provider": "Tencent",
+   "released": "2026/10",
+   "type": "Frontier",
+   "arch": "Sparse MoE",
+   "params": "770B",
+   "active": "49B",
+   "attn": "Gated DSA + IndexCache",
+   "modality": "Text + image",
+   "context": 1048576,
+   "maxOut": null,
+   "license": "Tencent Hy License",
+   "open": true,
+   "intel": 32,
+   "intelVersion": "5.1",
+   "codingAgent": null,
+   "codingAgentVia": null,
+   "agentic": null,
+   "vision": null,
+   "training": [
+    {
+     "label": "Pre-training",
+     "tokens": null,
+     "detail": "Scaled up from the preview's, Tencent says, but no token count is published. The pre-trained base is released as its own checkpoint, Hy4-base."
+    },
+    {
+     "label": "Post-training",
+     "tokens": null,
+     "detail": "Also scaled up from the preview's, aimed at instruction following, long context, long-horizon tasks and deep research. No budget or stage list is published."
+    }
+   ],
+   "note": "The full release of Tencent's flagship, published on Hugging Face on 29 October 2026 with an FP8 build and the base checkpoint. The language model has the same shape as Hy4 preview: 770B total and 49B active, 78 layers (the first with a dense FFN, the rest MoE with 256 routed experts, 8 active, plus one shared), and gated DeepSeek Sparse Attention on every layer, an MLA formulation whose indexer picks 2,048 tokens. The config.json shows what changed. Tencent's IndexCache is now visible as a layer pattern: 21 layers compute their own sparse selection and the other 57 reuse one. Every head gains a learned attention sink. The preview's one-layer MTP head is replaced by DFly2, a separate 5-layer, 3.3B-parameter speculative drafter that reuses the main model's KV cache and sparse indices. A 1.23B vision encoder is added, taking images and video frames as visual tokens; the card describes the model as text and image understanding, so this row lists those two. Four residual streams under identity hyper-connections, as before, and a 1,048,576-token window. The licence changes from the preview's Apache 2.0 to Tencent's own Hy licence. Tencent says a notable gap to the best proprietary models remains on research-level maths, long-horizon coding and hard visual questions. Artificial Analysis rates it 32 on Index v5.1.",
+   "spec": {
+    "vocab": "120,832",
+    "layers": 78,
+    "hidden": "6,144",
+    "heads": "64 Q / 8 KV, learned sinks; DSA indexer 32 heads, top-k 2,048",
+    "experts": "256 routed · 8 active · 1 shared",
+    "layerMix": "Gated DSA on all 78 layers; indexer computed on 21, reused on 57 (IndexCache); layer 1 dense FFN, 77 MoE; 4 residual streams (iHC)",
+    "window": "—",
+    "posEmb": "RoPE θ=10M on 64 of 256 head dims, interleaved multimodal sections; MLA latent 512, query latent 2,048",
+    "ffn": "18,432 dense · 2,048 per expert",
+    "activation": "silu",
+    "norm": "RMSNorm (ε=1e-5)",
+    "headDim": 64,
+    "source": "config.json (text_config)"
+   },
+   "huggingface": "https://huggingface.co/tencent/Hy4",
+   "report": "https://huggingface.co/tencent/Hy4",
+   "derived": {
+    "_note": "Computed from the fields above, not published by the lab.",
+    "totalParams": 770000000000,
+    "activeParams": 49000000000,
+    "disclosedTrainingTokens": null,
+    "disclosedTokensAreApproximate": null,
+    "trainingFlops": null,
+    "trainingFlopsFormula": "6 * activeParams * disclosedTrainingTokens",
+    "tokensPerParam": null,
+    "tokensPerParamFormula": "disclosedTrainingTokens / totalParams",
+    "kvCacheBytesPerTokenFp16": 159744,
+    "kvCacheFormula": "2 * layers * kvHeads * headDim * 2 bytes; head_dim as published in config.json",
+    "weightBytesFp16": 1540000000000,
+    "disclosureScore": 10,
+    "disclosureTotal": 12,
+    "disclosureFields": {
+     "arch": true,
+     "params": true,
+     "active": true,
+     "attn": true,
+     "config": true,
+     "pos": true,
+     "vocab": true,
+     "context": true,
+     "pipeline": true,
+     "tokens": false,
+     "curriculum": false,
+     "report": true
+    },
+    "opennessTier": "open",
+    "opennessVerbs": {
+     "download": true,
+     "inspect": true,
+     "modify": true,
+     "run": true
+    },
+    "licenseClass": "other"
+   }
+  },
+  {
    "name": "Hy4 preview",
    "provider": "Tencent",
    "released": "2026/08",
@@ -4489,7 +4578,7 @@
      "detail": "Described as substantially larger than the previous generation's, and as built on data drawn from work done inside Tencent: software engineers, game developers, finance analysts and security teams. The claim is that the training data came from the tasks those teams actually ship rather than from a synthetic proxy for them. No budget, stage list or method is published."
     }
    ],
-   "note": "A preview, and the name says so — Tencent's flagship generation is not finished, and preview figures may not survive to GA. 770B total against 49B active, on a backbone of 78 layers where only the first carries a dense FFN and the other 77 are MoE with 256 routed experts and 1 shared, 8 routed firing per token. A separate 10B multi-token-prediction layer for speculative decoding sits outside that count, which is why the weights on Hugging Face total 780B and this row says 770B: the card's own table is explicitly backbone-only. Attention is gated DeepSeek Sparse Attention on every one of the 78 layers, with an indexer of 32 heads selecting 2,048 blocks, and Tencent's IndexCache reusing those sparse indices across layers rather than recomputing them. The residual stream is replaced by four parallel streams under identity hyper-connections. Apache 2.0, which at this size is unusual. Artificial Analysis has not rated it, so every index column is blank.",
+   "note": "A preview, and the name says so. Tencent's full Hy4 release followed on 29 October 2026 and has its own row; this one records the preview as published. 770B total against 49B active, on a backbone of 78 layers where only the first carries a dense FFN and the other 77 are MoE with 256 routed experts and 1 shared, 8 routed firing per token. A separate 10B multi-token-prediction layer for speculative decoding sits outside that count, which is why the weights on Hugging Face total 780B and this row says 770B: the card's own table is explicitly backbone-only. Attention is gated DeepSeek Sparse Attention on every one of the 78 layers, with an indexer of 32 heads selecting 2,048 blocks, and Tencent's IndexCache reusing those sparse indices across layers rather than recomputing them. The residual stream is replaced by four parallel streams under identity hyper-connections. Apache 2.0, which at this size is unusual. Artificial Analysis has not rated it, so every index column is blank.",
    "spec": {
     "vocab": "120,832",
     "layers": 78,
