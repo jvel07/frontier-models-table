@@ -482,6 +482,41 @@ const EXPLAIN = {
       caption="No exact layer in the stack; the index is computed once and reused." />,
   },
 
+  "KDA + CSA (7:1 layers)": {
+    family: "remember",
+    how: [
+      "Ling 3.3 flash keeps Ling 3.2's layout exactly: seventy-two layers, seven linear KDA layers to every exact one, nine exact layers in all.",
+      "What changes is the exact layer. In 3.2 it was gated MLA reading the whole context. Here it is compressed sparse attention: an indexer scores keys that have been compressed four to one, and the layer reads only the 2,048 tokens it ranks highest. The KDA layers already carried a fixed-size state, so now no layer in the stack does work that grows with the length of the context at read time.",
+    ],
+    cost: "Exact recall now passes through two filters at once: only nine layers can do it, and each of those sees only what its indexer selects from a compressed view of the keys. A detail the compression blurs, or the indexer ranks low, has no other route back in.",
+    fig: <LayerStack layers={ratio(72, 8)} legend="63 KDA · 9 compressed sparse"
+      caption="Same nine-in-seventy-two layout as Ling 3.2; the exact layers now read a fixed 2,048 tokens." />,
+  },
+
+  "GDP + DSA (40:12 layers)": {
+    family: "remember",
+    how: [
+      "Mistral 5 Flash's 52 token mixers are mostly linear. Forty are Gated DeltaProduct layers: like DeltaNet they keep a fixed-size state and correct it toward each new key and value, but they apply three Householder updates per token instead of one, which lets the state represent transformations a single update cannot.",
+      "The other twelve are softmax attention, placed one in every four or five mixers, and even those are sparse: an indexer picks 2,048 past tokens and the layer reads only those. They share a single KV head and use no rotary embedding, so they hold no position information of their own; order comes from the recurrent layers between them.",
+    ],
+    cost: "Three Householder steps per token make each linear layer about three times the recurrent work of a DeltaNet layer. With no rotary embedding on any attention layer, the model's sense of distance depends entirely on the linear layers' state, and on whether that holds up over a million tokens.",
+    fig: <LayerStack layers={[0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]}
+      legend="40 Gated DeltaProduct · 12 sparse attention"
+      caption="The 52 mixer sublayers in order, read off params.json; feed-forward sublayers omitted." />,
+  },
+
+  "GDP + DSA (32:8 layers)": {
+    family: "remember",
+    how: [
+      "Mistral 5 Nano is Flash's design at a smaller size: 40 token mixers, 32 of them Gated DeltaProduct linear layers with a fixed-size state, and 8 sparse softmax attention layers.",
+      "As in Flash, the attention layers read only the 2,048 tokens an indexer selects, share one KV head and carry no rotary embedding. The spacing is wider in the middle of the stack, one exact layer every five mixers rather than every four.",
+    ],
+    cost: "Eight exact layers is a thin allowance for a 1M window. Whatever the linear state cannot hold has to be recovered by those eight, each limited to 2,048 tokens.",
+    fig: <LayerStack layers={[0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]}
+      legend="32 Gated DeltaProduct · 8 sparse attention"
+      caption="The 40 mixer sublayers in order, read off params.json; feed-forward sublayers omitted." />,
+  },
+
   "KDA + gated MLA (7:1 layers)": {
     family: "remember",
     how: [

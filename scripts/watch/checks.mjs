@@ -928,7 +928,8 @@ export async function checkGallery(maps, sinceDays = 45) {
   const feed = await get(`${GALLERY}/rss.xml`);
   const index = await get(`${GALLERY}/`);
   if (INCONCLUSIVE.has(feed.status) || !feed.ok || !index.ok) {
-    return { findings: [], checked: 0, skipped: 1, blocked: true };
+    return { findings: [], checked: 0, skipped: 1,
+      blocked: `the gallery answered HTTP ${feed.status} for its feed and ${index.status} for its index.` };
   }
 
   // The gallery index carries a JSON-LD ItemList: every card's display name against
@@ -940,7 +941,8 @@ export async function checkGallery(maps, sinceDays = 45) {
   for (const m of index.body.matchAll(/"name":"([^"]+)","url":"[^"]*#card-([a-z0-9.-]+)"/g)) {
     cards.set(m[1], m[2]);
   }
-  if (!cards.size) return { findings: [], checked: 0, skipped: 1, blocked: true };
+  if (!cards.size) return { findings: [], checked: 0, skipped: 1,
+    blocked: "the gallery index loaded, but no card list could be read from it." };
 
   // The card's anchor and its image are not the same string. GLM-5.3-Flash is
   // "#card-glm-5-3-flash" but its picture is glm-5.3-flash.webp, dots and all, as

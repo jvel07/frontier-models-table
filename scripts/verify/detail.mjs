@@ -54,8 +54,8 @@ t("the top row is on the live index version, not merely the highest number",
   intelOrder.length > 0 && !intelOrder[0].superseded,
   `top cell: ${firstFewIntel[0]}`);
 // Within each version block the order must still be by score.
-// Since the v5.0 re-base the column holds three scales, so the superseded rows are
-// themselves two blocks: v4.3, then v4.1. Version order first, score order within
+// Since the v5.1 re-base the column holds four scales, so the superseded rows are
+// themselves three blocks: v5.0, v4.3, then v4.1. Version order first, score order within
 // each version — the two older scales are no more comparable to each other than to
 // the live one.
 t("version blocks run newest to oldest",

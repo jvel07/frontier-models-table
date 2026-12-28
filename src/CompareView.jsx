@@ -106,8 +106,8 @@ const AXES = [
   // reader can see the 57 was measured on an index AA has since replaced.
   { group: "Identity", label: "Intelligence (AA)",
     pick: (m) => (m.intel == null ? null
-      : m.intelVersion && m.intelVersion !== "5.0" ? `${m.intel} · v${m.intelVersion} scoring` : String(m.intel)),
-    hint: "Artificial Analysis Intelligence Index v5.0 — a composite of 9 evaluations. Higher is better; the scale is not a percentage. AA has re-based the index twice, at v4.3 and v5.0, and has re-rated only some of these models: a figure marked with an older version is on a superseded scale and is not comparable to an unmarked one." },
+      : m.intelVersion && m.intelVersion !== "5.1" ? `${m.intel} · v${m.intelVersion} scoring` : String(m.intel)),
+    hint: "Artificial Analysis Intelligence Index v5.1 — a composite of 9 evaluations. Higher is better; the scale is not a percentage. AA has re-based the index three times, at v4.3, v5.0 and v5.1, and has re-rated only some of these models: a figure marked with an older version is on a superseded scale and is not comparable to an unmarked one." },
   { group: "Identity", label: "Coding agent (AA)",
     pick: (m) => (m.codingAgent == null ? null
       : `${m.codingAgent} · via ${m.codingAgentVia}`
